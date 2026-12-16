@@ -1,0 +1,5 @@
+/* Pulse at the top edge only; never animate the raster or shift the text. */
+.reader-main{position:relative}
+.reader-turn-cue{pointer-events:none;position:absolute;z-index:1;top:0;left:0;right:0;height:3px;background:var(--primary);opacity:0;animation:ur-page-turn .32s ease-out}
+@keyframes ur-page-turn{from{opacity:.78}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.reader-turn-cue{animation:none}}

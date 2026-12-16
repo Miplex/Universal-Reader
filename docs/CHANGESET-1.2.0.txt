@@ -1,0 +1,57 @@
+ M ARCHITECTURE.md
+ M CHANGELOG.md
+ M DEVELOPMENT_ROADMAP.md
+ M DEVELOPMENT_STATUS.md
+ M MASTER_DEVELOPMENT_SPEC.md
+ M README.md
+ M android/app/build.gradle
+ M android/app/src/debug/res/values/strings.xml
+ M android/app/src/main/AndroidManifest.xml
+ M android/app/src/main/java/app/universalreader/reader/MainActivity.java
+ M docs/platform/README.md
+ M package-lock.json
+ M package.json
+ M src-tauri/Cargo.toml
+ M src-tauri/tauri.conf.json
+ M src/appearance/Settings.tsx
+ M src/appearance/appearance.css
+ M src/appearance/messages.ts
+ M src/appearance/model.ts
+ M src/appearance/provider.tsx
+ M src/djvu/DjvuView.tsx
+ M src/pdf/PdfView.tsx
+ M src/pdf/pdf.css
+ M src/storage/ImportStatus.tsx
+ M src/storage/Library.tsx
+ M src/storage/library.css
+ M src/ui/Reader.tsx
+ M src/ui/app.css
+ M tests/boox-android11.init.gradle
+ M tests/boox-apk.py
+ M tests/boox-webview.e2e.ts
+ M tests/pwa-cold.mjs
+?? android/app/src/androidTest/java/app/universalreader/reader/NativePageKeysTest.java
+?? android/app/src/main/java/app/universalreader/reader/PageKeyRouter.java
+?? android/app/src/main/java/app/universalreader/reader/ReaderPageKeysPlugin.java
+?? android/app/src/test/java/app/universalreader/reader/PageKeyRouterTest.java
+?? docs/CHANGESET-1.2.0.txt
+?? docs/IMPLEMENTATION-1.2.0-RU.md
+?? docs/physical-buttons.md
+?? docs/testing/NAVIGATION-MANUAL-RU.md
+?? src/appearance/InterfaceTooltip.tsx
+?? src/appearance/ReaderNavigationSettings.tsx
+?? src/appearance/reader-controls.ts
+?? src/core/navigation.ts
+?? src/platform/pageKeys.ts
+?? src/ui/navigation.css
+?? src/ui/usePageSwipe.ts
+?? src/ui/useReaderNavigation.ts
+?? tests/interface-hints.e2e.ts
+?? tests/interface-scale.test.ts
+?? tests/navigation.e2e.ts
+?? tests/navigation.test.ts
+?? tests/page-keys.test.ts
+?? tests/pdf-swipe.e2e.ts
+?? tests/physical-keys.e2e.ts
+?? tests/reader-controls.test.ts
+?? tests/typography.e2e.ts

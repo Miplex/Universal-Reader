@@ -1,0 +1,42 @@
+import {expect,test} from '@playwright/test'
+import {observe,ui} from './qa-helpers'
+
+test('UI hints follow scale, pointer and keyboard; legacy percentage resets independently',async({page})=>{
+  const errors=observe(page)
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/#settings')
+  await ui(page,'app-language').selectOption('en')
+  const slider=ui(page,'ui-font-slider')
+  const smaller=ui(page,'ui-font-decrease')
+  const hint=page.getByRole('tooltip')
+  await slider.press('End')
+  await smaller.hover()
+  await expect(hint).toHaveText('Decrease font size')
+  await expect(hint).toHaveCSS('font-size','19.6px')
+  const rect=await hint.boundingBox()
+  expect(rect!.x).toBeGreaterThanOrEqual(0)
+  expect(rect!.x+rect!.width).toBeLessThanOrEqual(390)
+  await page.mouse.move(1,1)
+  await expect(hint).toHaveCount(0)
+  await slider.focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(smaller).toBeFocused()
+  await expect(hint).toHaveText('Decrease font size')
+  await page.keyboard.press('Tab')
+  await expect(hint).toHaveCount(0)
+  await page.evaluate(()=>{
+    const prefs=JSON.parse(localStorage.getItem('ur.appearance.v1')!)
+    prefs.ui.size=17
+    prefs.reader.size=23
+    localStorage.setItem('ur.appearance.v1',JSON.stringify(prefs))
+  })
+  await page.reload()
+  await expect(slider).toHaveValue('106.25')
+  await ui(page,'ui-font-increase').click()
+  await expect(slider).toHaveValue('110')
+  await ui(page,'ui-font-reset').click()
+  await expect(slider).toHaveValue('100')
+  await page.locator('[data-appearance=reading]').click()
+  await expect(page.locator('[data-pref=size]')).toHaveValue('23')
+  expect(errors).toEqual([])
+})

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Universal Reader 1.2.1 Preview</string>
+    <string name="title_activity_main">Universal Reader 1.2.1 Preview</string>
+    <string name="package_name" translatable="false">app.universalreader.reader.preview121</string>
+    <string name="custom_url_scheme" translatable="false">app.universalreader.reader.preview121</string>
+</resources>

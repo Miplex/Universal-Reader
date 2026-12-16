@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test'
+import { fontBook } from './formats-book'
+import { inReader, observe, openFile, ui } from './qa-helpers'
+
+test('local EPUB font renders under a generated alias only during the reading session', async ({page}) => {
+  const errors = observe(page)
+  await openFile(page, {name: 'type.epub', mimeType:'application/epub+zip',buffer:Buffer.from(fontBook())})
+  await expect(inReader(page)).toContainText('A sample letter')
+  const active = () => page.evaluate(() => Array.from(document.fonts).filter(f => f.family === 'URBook1' && f.status === 'loaded').length)
+  await expect.poll(active).toBe(1)
+  const family = await inReader(page).locator('p').first().evaluate(p=>getComputedStyle(p).fontFamily)
+  expect(family).toContain('URBook1')
+  await expect(inReader(page).locator('p').nth(1)).not.toHaveCSS('font-family',family)
+  await ui(page,'reader-appearance').click()
+  const fonts = page.locator('.book-font-toggle input')
+  await fonts.uncheck()
+  await expect.poll(active).toBe(0)
+  await expect(inReader(page).locator('p').first()).not.toHaveCSS('font-family',family)
+  await fonts.check()
+  await expect.poll(active).toBe(1)
+  await ui(page,'reader-panel-close').click()
+  await ui(page,'reader-close').click()
+  await expect.poll(active).toBe(0)
+  expect(errors).toEqual([])
+})
+
+test('a document font override does not disable embedded fonts in other books',async({page})=>{
+  await openFile(page,{name:'first.epub',mimeType:'application/epub+zip',buffer:Buffer.from(fontBook())})
+  const paragraph=inReader(page).locator('p').first()
+  await expect(paragraph).toHaveCSS('font-family',/URBook1/)
+  await ui(page,'reader-appearance').click()
+  await ui(page,'reader-typography-scope').selectOption('book')
+  await page.getByRole('combobox',{name:'Font',exact:true}).selectOption('mono')
+  await expect(paragraph).toHaveCSS('font-family',/monospace/)
+  await expect(paragraph).not.toHaveCSS('font-family',/URBook1/)
+  await expect(page.locator('.book-font-toggle input')).toBeDisabled()
+  expect(await page.evaluate(()=>localStorage.getItem('ur.book-fonts'))).toBeNull()
+  await ui(page,'reader-inherit-typography').click()
+  await expect(paragraph).toHaveCSS('font-family',/URBook1/)
+  await expect(page.locator('.book-font-toggle input')).toBeChecked()
+})

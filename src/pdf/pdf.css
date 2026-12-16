@@ -1,0 +1,23 @@
+.ur-pdf{display:flex;flex-direction:column;flex:1;min-inline-size:0;min-block-size:0;background:color-mix(in srgb,var(--text) 7%,var(--bg));container-type:inline-size}
+.ur-pdf-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.24em;flex:none;padding:3px 6px;background:var(--toolbar);border-block-end:1px solid var(--border);font-size:.9em}
+.ur-pdf-controls .icon-btn {min-inline-size:38px;inline-size:38px;min-block-size:38px;flex-shrink:0}
+.ur-pdf-controls output{font-size:.9em;inline-size:3.6em;text-align:center;font-variant-numeric:tabular-nums}
+.ur-pdf-controls select{min-inline-size:0;flex:none;max-inline-size:12em;min-block-size:36px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding-inline:.45em}
+.reader-focused .ur-pdf-controls{display:none}
+.ur-pdf-port{overflow:auto;min-inline-size:0;min-block-size:0;flex:1;overscroll-behavior:contain;overflow-anchor:none;outline-offset:-3px}
+.ur-pdf-stage{position:relative;isolation:isolate}
+.ur-pdf-page{position:absolute;margin:0;background:white;box-shadow:0 2px 7px color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;overflow:clip}
+.ur-pdf-spread .ur-pdf-page[aria-current=page]{outline:2px solid var(--primary)}
+.ur-pdf-error{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:var(--gap);background:var(--surface);color:var(--text);text-align:center}
+.ur-pdf-surface,.ur-pdf-surface canvas{display:block;inline-size:100%;block-size:100%}
+.ur-pdf-surface canvas{pointer-events:none;user-select:none}
+/* Coordinate space is the PDF's, independent of interface reading direction. */
+.ur-pdf-text{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;line-height:1;transform-origin:0 0;letter-spacing:normal;word-spacing:normal;white-space:normal;cursor:text;forced-color-adjust:none;text-align:initial;-webkit-text-size-adjust:none;text-size-adjust:none;--min-font-size:1;--scale-round-x:1px;--scale-round-y:1px}
+.ur-pdf-text[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+.ur-pdf-text[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+.ur-pdf-text[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+.ur-pdf-text span,.ur-pdf-text br{position:absolute;white-space:pre;transform-origin:0 0;cursor:text;-webkit-user-select:text;user-select:text;color:transparent;font-size:calc(var(--font-height,0px)*var(--total-scale-factor)*var(--min-font-size));transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(calc(1/var(--min-font-size)))}
+.ur-pdf-text ::selection{background:color-mix(in srgb,var(--select) 58%,transparent);color:transparent}
+.ur-pdf-text ::highlight(ur-annotations){background:color-mix(in srgb,var(--highlight) 60%,transparent);color:transparent}
+@container(max-width:380px){.ur-pdf-controls{gap:0;font-size:var(--ui-font-size-xs)}.ur-pdf-controls .icon-btn{inline-size:36px;min-inline-size:36px}}
+@container(max-width:310px){.ur-pdf-controls output{display:none}}

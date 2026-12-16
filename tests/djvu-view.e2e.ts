@@ -1,0 +1,141 @@
+import {test,expect,type Locator} from '@playwright/test'
+import {fixture,noSpill,observe,openFile,ui} from './qa-helpers'
+
+// Compare the same embedded word to the raster coordinate system, not to
+// viewport pixels. Covers scroll, rotation, resize and fit-mode changes.
+async function normalizedBox(word:Locator){
+  return word.evaluate(el=>{
+    const page=el.closest('[data-djvu-index]')!.getBoundingClientRect()
+    const box=el.getBoundingClientRect()
+    return {x:(box.x-page.x)/page.width,y:(box.y-page.y)/page.height,
+      w:box.width/page.width,h:box.height/page.height}
+  })
+}
+
+test('DjVu scan follows its selectable text, highlight and partial-page locator',async({page})=>{
+  const errors=observe(page)
+  await page.setViewportSize({width:915,height:475})
+  await openFile(page,fixture('update-atlas.djvu'))
+  const port=ui(page,'djvu-port')
+  const first=page.locator('[data-djvu-index="0"]')
+  const layer=first.locator('.textLayer')
+  const word=layer.locator('span').filter({hasText:/^silver\s*$/})
+  await expect(first.locator('canvas')).toBeVisible({timeout:15000})
+  await expect(word).toBeVisible()
+  const original=await normalizedBox(word)
+  expect(original.x).toBeGreaterThan(.1)
+  expect(original.y).toBeGreaterThan(.1)
+  expect(original.y).toBeLessThan(.35)
+  const start=await layer.locator('span').filter({hasText:/^A\s*$/}).boundingBox()
+  const end=await layer.locator('span').filter({hasText:/^runs\s*$/}).boundingBox()
+  expect(start&&end).toBeTruthy()
+  await page.mouse.move(start!.x+1,start!.y+start!.height/2)
+  await page.mouse.down()
+  await page.mouse.move(end!.x+end!.width/2,end!.y+end!.height/2,{steps:10})
+  await page.mouse.up()
+  expect(await page.evaluate(()=>getSelection()?.toString())).toContain('path of silver')
+  await page.locator('.selection-tools button').first().click()
+  await expect.poll(()=>page.evaluate(()=>CSS.highlights?.get('ur-annotations')?.size)).toBe(1)
+  await port.evaluate(el=>{el.scrollTop=405})
+  await expect.poll(()=>port.evaluate(el=>el.scrollTop)).toBeCloseTo(405,0)
+  await page.waitForTimeout(450)
+  await page.reload()
+  await expect(word).toBeVisible({timeout:15000})
+  await expect.poll(()=>port.evaluate(el=>el.scrollTop)).toBeCloseTo(405,0)
+  await expect.poll(()=>page.evaluate(()=>CSS.highlights?.get('ur-annotations')?.size)).toBe(1)
+  await ui(page,'djvu-layout').click()
+  await ui(page,'djvu-fit-page').click()
+  await expect(page.locator('[data-djvu-index]')).toHaveCount(1)
+  await expect.poll(()=>port.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1)
+  for(const degrees of [90,180,270,0]){
+    await ui(page,'djvu-rotate').click()
+    await expect(page.locator('.ur-djvu')).toHaveAttribute('data-rotation',String(degrees))
+    const r=await normalizedBox(word)
+    const x=degrees===90?1-original.y-original.h:degrees===180?1-original.x-original.w:degrees===270?original.y:original.x
+    const y=degrees===90?original.x:degrees===180?1-original.y-original.h:degrees===270?1-original.x-original.w:original.y
+    expect(r.x).toBeCloseTo(x,2)
+    expect(r.y).toBeCloseTo(y,2)
+  }
+  await ui(page,'djvu-fit-width').click()
+  await ui(page,'djvu-zoom-in').click()
+  await expect.poll(()=>port.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeGreaterThan(80)
+  await ui(page,'djvu-zoom-out').click()
+  await expect.poll(()=>port.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2)
+  await ui(page,'reader-close').click()
+  expect(errors).toEqual([])
+})
+
+test('DjVu mobile thumbnail strip: virtual pages, keyboard jump, Back and focus mode',async({page})=>{
+  const errors=observe(page)
+  await page.setViewportSize({width:320,height:620})
+  await openFile(page,fixture('update-atlas.djvu'))
+  await expect(page.locator('[data-djvu-index="0"] canvas')).toBeVisible({timeout:15000})
+  await ui(page,'djvu-thumbnails').click()
+  const strip=ui(page,'djvu-page-strip')
+  await expect(strip.locator('[data-djvu-thumb="0"] canvas')).toBeVisible({timeout:15000})
+  expect(await strip.locator('button').count()).toBeLessThan(6)
+  await strip.locator('[data-djvu-thumb="0"]').press('End')
+  const last=strip.locator('[data-djvu-thumb="5"]')
+  await expect(last).toBeFocused()
+  await expect(last.locator('canvas')).toBeVisible({timeout:15000})
+  await last.press('Enter')
+  await expect(strip).toHaveCount(0)
+  await expect(page.locator('[data-djvu-index="5"][aria-current="page"] .textLayer')).toContainText('lighthousekeeper')
+  await noSpill(page)
+  await ui(page,'djvu-thumbnails').click()
+  await page.keyboard.press('Escape')
+  await expect(strip).toHaveCount(0)
+  await expect(ui(page,'reader')).toBeVisible()
+  await ui(page,'djvu-thumbnails').click()
+  await ui(page,'reader-focus').click()
+  await expect(strip).toHaveCount(0)
+  await expect(ui(page,'djvu-thumbnails')).toBeHidden()
+  await page.setViewportSize({width:620,height:320})
+  await expect(page.locator('[data-djvu-index="5"] canvas')).toBeVisible()
+  await noSpill(page)
+  await page.keyboard.press('Escape')
+  await expect(ui(page,'djvu-thumbnails')).toBeVisible()
+  await expect(strip).toHaveCount(0)
+  await ui(page,'reader-close').click()
+  expect(errors).toEqual([])
+})
+
+test.describe('DjVu single-page touch navigation',()=>{
+  test.use({hasTouch:true,viewport:{width:390,height:720}})
+  test('turn pages in focus mode but pan instead when zoomed',async({page,browserName})=>{
+    test.skip(browserName!=='chromium','Uses Chromium touch input')
+    const errors=observe(page)
+    await openFile(page,fixture('update-atlas.djvu'))
+    await expect(page.locator('[data-djvu-index="0"] canvas')).toBeVisible({timeout:15000})
+    await ui(page,'djvu-layout').tap()
+    await ui(page,'reader-focus').tap()
+    const touch=await page.context().newCDPSession(page)
+    const send=(type:'touchStart'|'touchMove'|'touchEnd',x?:number)=>touch.send('Input.dispatchTouchEvent',{
+      type,touchPoints:x===undefined?[]:[{x,y:330}],
+    })
+    const swipe=async(from:number,to:number)=>{
+      await send('touchStart',from)
+      for(let step=1;step<=6;step++)await send('touchMove',from+(to-from)*step/6)
+      // Stop before lifting. Releasing at full synthetic velocity starts
+      // Chromium's fling gesture and can consume the following button tap.
+      await page.waitForTimeout(160)
+      await send('touchEnd')
+    }
+    await swipe(300,90)
+    await expect(page.locator('[data-djvu-index="1"] canvas')).toBeVisible()
+    await swipe(90,300)
+    await expect(page.locator('[data-djvu-index="0"] canvas')).toBeVisible()
+    await page.locator('.focus-exit').tap()
+    await expect(page.locator('.focus-exit')).toHaveCount(0)
+    await ui(page,'djvu-zoom-in').tap()
+    const port=ui(page,'djvu-port')
+    await expect.poll(()=>port.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0)
+    const initial=await port.evaluate(el=>el.scrollLeft)
+    await swipe(300,90)
+    await expect.poll(()=>port.evaluate(el=>el.scrollLeft)).toBeGreaterThan(initial)
+    await expect(page.locator('[data-djvu-index="0"] canvas')).toBeVisible()
+    await touch.detach()
+    await ui(page,'reader-close').click()
+    expect(errors).toEqual([])
+  })
+})

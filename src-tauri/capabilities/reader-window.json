@@ -1,0 +1,6 @@
+{
+  "identifier": "reader-window",
+  "description": "The reader uses browser file inputs and IndexedDB. No shell, network or filesystem commands are exposed.",
+  "windows": ["main"],
+  "permissions": []
+}

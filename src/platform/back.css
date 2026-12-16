@@ -1,0 +1,16 @@
+.back-notice {
+  position: fixed;
+  z-index: 100;
+  inset-inline: 0;
+  inset-block-end: calc(5.5rem + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 2rem);
+  padding: .7rem 1rem;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: 0 3px 12px #0002;
+  text-align: center;
+  pointer-events: none;
+}

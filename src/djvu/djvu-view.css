@@ -1,0 +1,18 @@
+/* Only the paged surface/toolbar primitives are shared with PDF. Text here is
+   laid out on the scan's own pixel grid, not with PDF.js transforms. */
+.ur-djvu-sheet{position:absolute;top:0;left:0;transform-origin:0 0}
+.ur-djvu-text{position:absolute;top:0;left:0;overflow:hidden;transform-origin:0 0;font:100px/1 sans-serif;letter-spacing:normal;word-spacing:normal;forced-color-adjust:none;-webkit-text-size-adjust:none;text-size-adjust:none}
+.ur-djvu-text span{position:absolute;white-space:pre;transform-origin:0 0;cursor:text;-webkit-user-select:text;user-select:text;color:transparent}
+.ur-djvu-text ::selection{background:color-mix(in srgb,var(--select) 58%,transparent);color:transparent}
+.ur-djvu-text ::highlight(ur-annotations){background:color-mix(in srgb,var(--highlight) 60%,transparent);color:transparent}
+.ur-djvu-loading{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;background:var(--surface);color:var(--text);font-size:.9em}
+.ur-djvu-strip{overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;background:var(--toolbar);border-block-end:1px solid var(--border);flex:none;scrollbar-width:thin}
+.ur-djvu-strip>div{position:relative;height:96px;margin-inline:auto}
+.ur-djvu-strip button{position:absolute;inset-block:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:.8em;font-variant-numeric:tabular-nums}
+.ur-djvu-strip button[aria-current=page],.ur-djvu-strip button:hover{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--surface))}
+.ur-djvu-preview{display:grid;place-items:center;inline-size:60px;block-size:60px}
+.ur-djvu-preview canvas{max-inline-size:60px;max-block-size:60px;box-shadow:0 1px 2px #0003}
+.reader-focused .ur-djvu-strip{display:none}
+@container(max-width:380px){.ur-djvu-controls .icon-btn{min-inline-size:0;inline-size:clamp(30px,12cqi,40px);min-block-size:42px}.ur-djvu-controls{padding-inline:2px}}
+@container(max-width:310px){.ur-djvu-controls .icon-btn{inline-size:13cqi}}
+@media(max-height:450px){.ur-djvu-strip>div{height:74px}.ur-djvu-preview{inline-size:42px;block-size:42px}.ur-djvu-preview canvas{max-inline-size:42px;max-block-size:42px}}

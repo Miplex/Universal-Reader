@@ -1,0 +1,14 @@
+/* A WebView that discards 100dvh would otherwise grow the reader beyond
+   the screen, clipping the page controls and breaking the scroll viewport. */
+@supports not (height:100dvh) {
+  .app-shell { min-block-size:100vh }
+  .nav-rail, .reader { block-size:100vh }
+}
+@supports not (inset:0) {
+  .reader-title strong, .reader-title small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .note-overlay, .ur-cover img, .ur-cover .ur-cover-type { top:0; left:0; bottom:0; right:0 }
+  @media (max-width:620px) {
+    .nav-rail { left:0; right:0; bottom:0 }
+    .reader-drawer { top:0; bottom:0; left:0; right:0 }
+  }
+}
